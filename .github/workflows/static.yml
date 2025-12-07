@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ball4Life Solo Booking – Collection Tool</title>
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1020;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.12);
+      --accent-strong: rgba(34, 197, 94, 0.25);
+      --border-subtle: rgba(148, 163, 184, 0.35);
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --text-faint: #6b7280;
+      --danger: #f97373;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #020617 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-block h1 {
+      font-size: 1.5rem;
+      margin: 0 0 4px 0;
+      letter-spacing: 0.03em;
+    }
+
+    .title-block p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.95));
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 14px 14px 16px;
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(18px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title span.icon {
+      font-size: 1.1rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      resize: vertical;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-strong);
+    }
+
+    .helper-text {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-faint);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+    }
+
+    .actions-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.82rem;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #02140a;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-soft);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .pill-mini {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-soft);
+    }
+
+    .error {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.5);
+      color: #fecaca;
+      display: none;
+    }
+
+    .fee-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 700px) {
+      .fee-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 3px 9px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .input-shell span.prefix {
+      font-size: 0.8rem;
+      color: var(--text-faint);
+    }
+
+    .input-shell input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      padding: 3px 0;
+      min-width: 0;
+    }
+
+    .input-shell input::placeholder {
+      color: var(--text-faint);
+    }
+
+    .players-section {
+      margin-top: 4px;
+    }
+
+    .players-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .players-header h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .players-header span {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .table-shell {
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.85);
+      max-height: 310px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-head,
+    .table-row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1.6fr) minmax(0, 1.05fr) minmax(0, 1.1fr);
+      gap: 0;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .table-head {
+      padding: 6px 9px;
+      background: linear-gradient(to right, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.8));
+      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-soft);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .table-body {
+      overflow: auto;
+    }
+
+    .table-row {
+      padding: 4px 9px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .table-row:last-child {
+      border-bottom: none;
+    }
+
+    .table-row:nth-child(2n) {
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .table-row:nth-child(2n+1) {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .cell-index {
+      text-align: center;
+      color: var(--text-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-name-input,
+    .cell-amt-input {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      outline: none;
+    }
+
+    .cell-name-input::placeholder,
+    .cell-amt-input::placeholder {
+      color: var(--text-faint);
+    }
+
+    .cell-name-input:focus,
+    .cell-amt-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-strong);
+    }
+
+    .totals-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    .total-pill {
+      border-radius: 12px;
+      padding: 7px 9px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .total-label {
+      color: var(--text-faint);
+      font-size: 0.75rem;
+    }
+
+    .total-value {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .total-value span.unit {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-left: 2px;
+    }
+
+    .message-shell {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .message-label-row span {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .output-box {
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      min-height: 120px;
+      max-height: 220px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .pill-soft {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .muted {
+      color: var(--text-faint);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="title-block">
+        <h1>Ball4Life – Solo Booking Collection Tool</h1>
+        <p>Paste the full WhatsApp game post, parse it, tweak numbers, and copy a caretaker-ready message in seconds.</p>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Single-page · No login · Built for daily use</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: INPUT SIDE -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><span class="icon">📝</span> Game WhatsApp Message</div>
+            <div class="card-subtitle">Paste your entire game post here (timing, link, fee, players list).</div>
+          </div>
+          <div class="pill-mini">Step 1 of 3</div>
+        </div>
+
+        <textarea id="rawInput" placeholder="Example:
+
+Sunday 7-8pm
+
+Football 6v6 at ball4life arena : https://maps.app.goo.gl/...
+Fee: Rs.150/- per person
+Adv. of Rs.50/- @ ( 7249929109@pthdfc ) to confirm your slot.
+Rest Rs. 100/- after the game
+
+Share screenshot of payment.
+
+Copy this message , add your name & post it in this group.
+
+1. Himanshu
+2. Ansh
+3. Ankit
+4.Aradhya
+5. Piyush
+6.  Rohan
+7. Yogesh
+8. Divyansh
+9.Saksham
+10. Akash
+11.chandan
+12.aditya"></textarea>
+
+        <div class="helper-text">Tip: You don't need to clean anything. Just paste as-is from WhatsApp.</div>
+
+        <div class="chips-row">
+          <div class="chip">Detects player list automatically (1. Name / 2) Name etc.)</div>
+          <div class="chip">Understands: <strong>Fee</strong>, <strong>Advance</strong>, <strong>Rest</strong></div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" id="parseBtn">⚡ Parse &amp; Build Table</button>
+          <button class="btn btn-ghost" id="demoBtn">Fill sample message</button>
+        </div>
+
+        <div id="parseError" class="error"></div>
+      </section>
+
+      <!-- RIGHT: OUTPUT / TABLE SIDE -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><span class="icon">📋</span> Players &amp; Collection Summary</div>
+            <div class="card-subtitle">Auto-filled from your message. Adjust anything before sending to caretaker.</div>
+          </div>
+          <div class="pill-mini">Step 2 &amp; 3</div>
+        </div>
+
+        <div class="fee-grid">
+          <div>
+            <div class="field-label">Fee per player</div>
+            <div class="input-shell">
+              <span class="prefix">₹</span>
+              <input id="feeInput" type="number" min="0" step="1" placeholder="150" />
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Advance amount</div>
+            <div class="input-shell">
+              <span class="prefix">₹</span>
+              <input id="advanceInput" type="number" min="0" step="1" placeholder="50" />
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Remaining amount</div>
+            <div class="input-shell">
+              <span class="prefix">₹</span>
+              <input id="remainingInput" type="number" min="0" step="1" placeholder="100" />
+            </div>
+          </div>
+        </div>
+        <div class="helper-text">These are defaults from the message. You can still override per-player below.</div>
+
+        <div class="players-section">
+          <div class="players-header">
+            <h2>Players</h2>
+            <span id="playerCountLabel" class="muted">No players detected yet.</span>
+          </div>
+
+          <div class="table-shell" id="playersTableShell" style="opacity: 0.45;">
+            <div class="table-head">
+              <div>#</div>
+              <div>Player name</div>
+              <div>Advance (₹)</div>
+              <div>Remaining (₹)</div>
+            </div>
+            <div class="table-body" id="playersTableBody">
+              <!-- rows injected here -->
+            </div>
+          </div>
+        </div>
+
+        <div class="totals-row">
+          <div class="total-pill">
+            <div class="total-label">Total advance collected</div>
+            <div class="total-value" id="totalAdvance">₹0</div>
+          </div>
+          <div class="total-pill">
+            <div class="total-label">Ground pe collect</div>
+            <div class="total-value" id="totalRemaining">₹0</div>
+          </div>
+          <div class="total-pill">
+            <div class="total-label">Total game amount</div>
+            <div class="total-value" id="totalGame">₹0</div>
+          </div>
+        </div>
+
+        <div class="message-shell">
+          <div class="message-label-row">
+            <span>Caretaker message (WhatsApp-ready)</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-ghost" id="copyBtn" style="padding-inline:10px;font-size:0.78rem;">Copy text</button>
+              <span class="pill-soft" id="gameTitleLabel">Game title: <span class="muted">(auto-detected)</span></span>
+            </div>
+          </div>
+          <div class="output-box" id="outputMessage"></div>
+          <div class="helper-text">You can still edit the text after pasting in WhatsApp. This just saves you from typing &amp; calculating.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer style="margin-top:4px;font-size:0.75rem;color:var(--text-faint);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span>Made for Ball4Life Arena daily ops · Solo booking collection flow</span>
+      <span>Workflow: Paste → Parse → Adjust → Copy → Send</span>
+    </footer>
+  </div>
+
+  <script>
+    const rawInputEl = document.getElementById('rawInput');
+    const parseBtn = document.getElementById('parseBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const parseErrorEl = document.getElementById('parseError');
+
+    const feeInput = document.getElementById('feeInput');
+    const advanceInput = document.getElementById('advanceInput');
+    const remainingInput = document.getElementById('remainingInput');
+
+    const playersTableShell = document.getElementById('playersTableShell');
+    const playersTableBody = document.getElementById('playersTableBody');
+    const playerCountLabel = document.getElementById('playerCountLabel');
+
+    const totalAdvanceEl = document.getElementById('totalAdvance');
+    const totalRemainingEl = document.getElementById('totalRemaining');
+    const totalGameEl = document.getElementById('totalGame');
+
+    const outputMessageEl = document.getElementById('outputMessage');
+    const copyBtn = document.getElementById('copyBtn');
+    const gameTitleLabel = document.getElementById('gameTitleLabel');
+
+    let players = [];
+    let gameTitle = '';
+
+    function formatRupees(value) {
+      const num = Number.isFinite(value) ? value : 0;
+      return '₹' + num.toLocaleString('en-IN');
+    }
+
+    function setError(msg) {
+      if (!msg) {
+        parseErrorEl.style.display = 'none';
+        parseErrorEl.textContent = '';
+      } else {
+        parseErrorEl.style.display = 'block';
+        parseErrorEl.textContent = msg;
+      }
+    }
+
+    function parseMessage() {
+      const text = rawInputEl.value || '';
+      if (!text.trim()) {
+        setError('Please paste your full WhatsApp game message first.');
+        return;
+      }
+
+      setError('');
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+
+      // Detect game title – first non-empty line, prefer one containing "pm"/"am"
+      gameTitle = '';
+      const timingLine = lines.find(l => /\b(\d+\s*[-–]\s*\d+\s*(am|pm))\b/i.test(l));
+      if (timingLine) {
+        gameTitle = timingLine;
+      } else {
+        gameTitle = lines[0] || '';
+      }
+
+      if (gameTitle) {
+        gameTitleLabel.innerHTML = 'Game title: <strong>' + gameTitle + '</strong>';
+      } else {
+        gameTitleLabel.innerHTML = 'Game title: <span class="muted">(not found)</span>';
+      }
+
+      // Detect fee, advance, remaining
+      let fee = null;
+      let advance = null;
+      let remaining = null;
+
+      for (const line of lines) {
+        const feeMatch = line.match(/fee\s*:?\s*rs\.?\s*(\d+)/i);
+        if (feeMatch && fee === null) {
+          fee = parseInt(feeMatch[1], 10);
+        }
+
+        const advMatch = line.match(/adv\.?[^\d]*(\d+)/i);
+        if (advMatch && advance === null) {
+          advance = parseInt(advMatch[1], 10);
+        }
+
+        const remMatch = line.match(/rest\s*rs\.?\s*(\d+)/i);
+        if (remMatch && remaining === null) {
+          remaining = parseInt(remMatch[1], 10);
+        }
+      }
+
+      if (fee !== null) feeInput.value = String(fee);
+      if (advance !== null) advanceInput.value = String(advance);
+
+      if (remaining !== null) {
+        remainingInput.value = String(remaining);
+      } else if (fee !== null && advance !== null) {
+        const calc = fee - advance;
+        remainingInput.value = calc > 0 ? String(calc) : '';
+      }
+
+      // Detect player list – start at first numbered line
+      players = [];
+      let listStarted = false;
+      const rowRegex = /^\s*(\d+)\s*[\.|\)]\s*(.+?)\s*$/;
+
+      for (const line of lines) {
+        const match = line.match(rowRegex);
+        if (match) {
+          listStarted = true;
+          const name = match[2].trim();
+          if (name) {
+            players.push({
+              name,
+              advance: advance !== null ? advance : 0,
+              remaining: remainingInput.value ? parseInt(remainingInput.value, 10) || 0 : (remaining !== null ? remaining : 0)
+            });
+          }
+        } else if (listStarted) {
+          // break once list ends
+          break;
+        }
+      }
+
+      if (!players.length) {
+        setError('Could not detect any player list. Make sure lines look like "1. Name" or "2) Name".');
+      }
+
+      renderPlayersTable();
+      recomputeTotals();
+      regenerateMessage();
+    }
+
+    function renderPlayersTable() {
+      playersTableBody.innerHTML = '';
+      if (!players.length) {
+        playersTableShell.style.opacity = '0.45';
+        playerCountLabel.textContent = 'No players detected yet.';
+        return;
+      }
+
+      playersTableShell.style.opacity = '1';
+      playerCountLabel.textContent = players.length + ' player' + (players.length === 1 ? '' : 's') + ' detected';
+
+      players.forEach((player, index) => {
+        const row = document.createElement('div');
+        row.className = 'table-row';
+
+        const indexCell = document.createElement('div');
+        indexCell.className = 'cell-index';
+        indexCell.textContent = index + 1;
+        row.appendChild(indexCell);
+
+        const nameCell = document.createElement('div');
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'cell-name-input';
+        nameInput.value = player.name;
+        nameInput.placeholder = 'Player name';
+        nameInput.addEventListener('input', () => {
+          players[index].name = nameInput.value;
+          regenerateMessage();
+        });
+        nameCell.appendChild(nameInput);
+        row.appendChild(nameCell);
+
+        const advCell = document.createElement('div');
+        const advInput = document.createElement('input');
+        advInput.type = 'number';
+        advInput.min = '0';
+        advInput.step = '1';
+        advInput.className = 'cell-amt-input';
+        advInput.value = player.advance != null ? player.advance : '';
+        advInput.placeholder = '0';
+        advInput.addEventListener('input', () => {
+          const val = parseInt(advInput.value, 10);
+          players[index].advance = Number.isFinite(val) ? val : 0;
+          recomputeTotals();
+          regenerateMessage();
+        });
+        advCell.appendChild(advInput);
+        row.appendChild(advCell);
+
+        const remCell = document.createElement('div');
+        const remInput = document.createElement('input');
+        remInput.type = 'number';
+        remInput.min = '0';
+        remInput.step = '1';
+        remInput.className = 'cell-amt-input';
+        remInput.value = player.remaining != null ? player.remaining : '';
+        remInput.placeholder = '0';
+        remInput.addEventListener('input', () => {
+          const val = parseInt(remInput.value, 10);
+          players[index].remaining = Number.isFinite(val) ? val : 0;
+          recomputeTotals();
+          regenerateMessage();
+        });
+        remCell.appendChild(remInput);
+        row.appendChild(remCell);
+
+        playersTableBody.appendChild(row);
+      });
+    }
+
+    function recomputeTotals() {
+      let totalAdv = 0;
+      let totalRem = 0;
+      for (const p of players) {
+        const a = Number.isFinite(p.advance) ? p.advance : 0;
+        const r = Number.isFinite(p.remaining) ? p.remaining : 0;
+        totalAdv += a;
+        totalRem += r;
+      }
+      const totalGame = totalAdv + totalRem;
+
+      totalAdvanceEl.textContent = formatRupees(totalAdv);
+      totalRemainingEl.textContent = formatRupees(totalRem);
+      totalGameEl.textContent = formatRupees(totalGame);
+    }
+
+    function regenerateMessage() {
+      if (!players.length) {
+        outputMessageEl.textContent = '';
+        return;
+      }
+
+      let totalAdv = 0;
+      let totalRem = 0;
+      const lines = [];
+
+      const titleLine = 'Collection – ' + (gameTitle || 'Game') + ' (Ball4Life Arena)';
+      lines.push(titleLine);
+      lines.push('');
+
+      lines.push('Players (advance / remaining):');
+      players.forEach((p, i) => {
+        const a = Number.isFinite(p.advance) ? p.advance : 0;
+        const r = Number.isFinite(p.remaining) ? p.remaining : 0;
+        totalAdv += a;
+        totalRem += r;
+        const name = p.name && p.name.trim().length ? p.name.trim() : 'Player ' + (i + 1);
+        lines.push(`${i + 1}) ${name} – ₹${a} / ₹${r}`);
+      });
+
+      lines.push('');
+      lines.push('Total advance: ₹' + totalAdv);
+      lines.push('Ground pe collect: ₹' + totalRem);
+      lines.push('Total game amount: ₹' + (totalAdv + totalRem));
+
+      outputMessageEl.textContent = lines.join('\n');
+    }
+
+    function syncDefaultsToPlayers() {
+      const advVal = parseInt(advanceInput.value, 10);
+      const remVal = parseInt(remainingInput.value, 10);
+      if (!players.length) return;
+
+      const adv = Number.isFinite(advVal) ? advVal : 0;
+      const rem = Number.isFinite(remVal) ? remVal : 0;
+
+      players = players.map(p => ({
+        ...p,
+        advance: adv,
+        remaining: rem
+      }));
+
+      renderPlayersTable();
+      recomputeTotals();
+      regenerateMessage();
+    }
+
+    function attachListeners() {
+      parseBtn.addEventListener('click', parseMessage);
+
+      demoBtn.addEventListener('click', () => {
+        rawInputEl.value = `Sunday 7-8pm
+
+Football 6v6 at ball4life arena : https://maps.app.goo.gl/DxkPH3HtLdgVu6bC6
+Fee: Rs.150/- per person
+Adv. of Rs.50/- @ ( 7249929109@pthdfc ) to confirm your slot.
+Rest Rs. 100/- after the game
+
+Share screenshot of payment.
+
+Copy this message , add your name & post it in this group.
+
+1. Himanshu
+2. Ansh
+3. Ankit
+4.Aradhya
+5. Piyush
+6.  Rohan
+7. Yogesh
+8. Divyansh
+9.Saksham
+10. Akash
+11.chandan
+12.aditya`;
+        setError('');
+        parseMessage();
+      });
+
+      [advanceInput, remainingInput].forEach(input => {
+        input.addEventListener('change', syncDefaultsToPlayers);
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const text = outputMessageEl.textContent || '';
+        if (!text.trim()) return;
+
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy text';
+          }, 1400);
+        } catch (err) {
+          copyBtn.textContent = 'Copy failed';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy text';
+          }, 1600);
+        }
+      });
+    }
+
+    attachListeners();
+  </script>
+</body>
+</html>
